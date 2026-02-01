@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>💌 For Fannypack</title>
+  <style>
+    body{
+      margin:0; height:100vh; display:grid; place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #ffe3ee, #fff);
+      overflow:hidden;
+    }
+    .card{
+      background:white;
+      padding:30px 26px;
+      border-radius:22px;
+      box-shadow: 0 14px 40px rgba(0,0,0,.12);
+      text-align:center;
+      width:min(560px, 92vw);
+      position:relative;
+    }
+    .heart{ font-size:46px; margin-bottom:6px; }
+    h1{ margin:0 0 8px; font-size:34px; }
+    p{ margin:0 0 22px; font-size:18px; color:#333; line-height:1.5; }
+    .btns{
+      display:flex; gap:12px; justify-content:center; flex-wrap:wrap;
+      position:relative;
+      min-height:70px;
+    }
+    button{
+      border:0; padding:14px 18px; border-radius:14px; cursor:pointer;
+      font-size:16px; font-weight:700;
+      transition: transform .08s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active{ transform: scale(.98); }
+    #yes{ background:#ff2f74; color:white; box-shadow: 0 10px 22px rgba(255,47,116,.25); }
+    #no{
+      background:#f2f2f2; color:#111;
+      position:absolute;
+      right:0;
+      top:0;
+    }
+    .hidden{ display:none; }
+    .big{ font-size:28px; margin-top:10px; }
+    .note{ font-size:14px; color:#666; margin-top:14px; }
+    .glow{
+      animation: glow 1.4s ease-in-out infinite;
+    }
+    @keyframes glow{
+      0%,100%{ box-shadow: 0 10px 22px rgba(255,47,116,.25); }
+      50%{ box-shadow: 0 16px 34px rgba(255,47,116,.38); }
+    }
+
+    /* 🎉 Confetti */
+    .confetti{
+      position: fixed;
+      top:-12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events:none;
+      z-index:9999;
+      animation: fall var(--dur) linear forwards, spin var(--dur) linear forwards;
+      left: var(--x);
+      opacity: .95;
+      transform: rotate(var(--rot));
+      background: hsl(var(--hue) 90% 60%);
+    }
+    @keyframes fall{
+      to { top: 110vh; transform: translateY(110vh) rotate(calc(var(--rot) + 720deg)); }
+    }
+    @keyframes spin{
+      to { filter: blur(0px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="heart">💘</div>
+    <h1>Fannypack…</h1>
+    <p>
+      Since Valentine’s Day is near,<br/>
+      I wanted to ask my lovely lady<br/>
+      to do me the honour of being<br/>
+      <b>my Valentine’s Day date.</b><br/><br/>
+      Even if we end up celebrating it a little late,<br/>
+      you can rest assured that it’s already planned<br/>
+      <b>the moment you click yes.</b> 💞
+    </p>
+
+    <div class="btns" id="btns">
+      <button id="yes" class="glow">Yes 💗</button>
+      <button id="no">No 🙃</button>
+    </div>
+
+    <div id="success" class="hidden">
+      <div class="big">LETS GOOOOO 💕</div>
+      <div class="big">POOKIE 4LYFE 😤💘</div>
+      <p style="margin-top:10px;">
+        Consider it official.<br/>
+        Your Valentine’s date is locked in ✨
+      </p>
+      <div class="note">PS: I knew you wouldn’t even try the No button 😌</div>
+    </div>
+  </div>
+
+  <script>
+    const btns = document.getElementById("btns");
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const success = document.getElementById("success");
+
+    // 😈 Panic scaling
+    let attempts = 0;
+    let panicInterval = null;
+
+    function dodgeNo(){
+      const area = btns.getBoundingClientRect();
+      const padding = 6;
+      const maxX = area.width - noBtn.offsetWidth - padding;
+      const maxY = area.height - noBtn.offsetHeight - padding;
+
+      if (maxY < 0) btns.style.minHeight = "140px";
+
+      const x = Math.max(padding, Math.random() * Math.max(maxX, padding));
+      const y = Math.max(padding, Math.random() * Math.max(maxY, padding));
+
+      // slight wiggle = more "panic"
+      noBtn.style.transform = `rotate(${(Math.random()*10 - 5).toFixed(2)}deg)`;
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+    }
+
+    function startPanic(){
+      // clear any existing interval
+      if (panicInterval) clearInterval(panicInterval);
+
+      // As attempts increase, it moves more often (faster panic)
+      // attempt 0 -> ~280ms, attempt 8 -> ~120ms (clamped)
+      const ms = Math.max(120, 280 - attempts * 20);
+
+      panicInterval = setInterval(dodgeNo, ms);
+      // Stop the panic shortly after each click so it feels reactive
+      setTimeout(() => {
+        if (panicInterval) {
+          clearInterval(panicInterval);
+          panicInterval = null;
+          noBtn.style.transform = "rotate(0deg)";
+        }
+      }, 650);
+    }
+
+    // Dodge EVERY click + panic faster each attempt
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      attempts++;
+      dodgeNo();
+      startPanic();
+    });
+
+    // still playful on desktop hover
+    noBtn.addEventListener("mouseenter", () => {
+      dodgeNo();
+    });
+
+    window.addEventListener("load", () => setTimeout(dodgeNo, 150));
+
+    // 🎉 Confetti burst
+    function confettiBurst(count = 120){
+      for(let i=0; i<count; i++){
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        const x = Math.random() * 100;
+        const hue = Math.floor(Math.random() * 360);
+        const dur = (1.6 + Math.random() * 1.6).toFixed(2) + "s";
+        const rot = (Math.random() * 360).toFixed(0) + "deg";
+
+        piece.style.setProperty("--x", x + "vw");
+        piece.style.setProperty("--hue", hue);
+        piece.style.setProperty("--dur", dur);
+        piece.style.setProperty("--rot", rot);
+
+        // vary sizes a bit
+        const w = 6 + Math.random() * 8;
+        const h = 8 + Math.random() * 14;
+        piece.style.width = w + "px";
+        piece.style.height = h + "px";
+
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3500);
+      }
+    }
+
+    yesBtn.addEventListener("click", () => {
+      // Confetti first, then reveal
+      confettiBurst(140);
+
+      btns.classList.add("hidden");
+      success.classList.remove("hidden");
+      document.body.style.background = "radial-gradient(circle at top, #fff0f5, #fff)";
+    });
+  </script>
+</body>
+</html>
